@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Analyse Test Français – avec Tarik</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007BFF">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f8f9fa; padding: 12px; max-width: 100%; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; padding: 0 8px; }
+    h1 { color: #2c3e50; font-size: 1.8rem; line-height: 1.3; margin-bottom: 8px; }
+    h1 small { display: block; font-size: 1.1rem; color: #6c757d; font-weight: normal; }
+    .container { display: flex; flex-direction: column; gap: 16px; }
+    .form-section, .results-section, .analysis-section { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); width: 100%; }
+    h2 { margin-bottom: 14px; color: #2c3e50; font-size: 1.4rem; border-bottom: 2px solid #007BFF; padding-bottom: 6px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 1.05rem; color: #343a40; }
+    input, select { width: 100%; padding: 14px; border: 1px solid #ced4da; border-radius: 8px; font-size: 1.1rem; background: #fafafa; }
+    input:focus, select:focus { outline: none; border-color: #007BFF; background: white; box-shadow: 0 0 0 2px rgba(0,123,255,0.2); }
+    button { background: #007BFF; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: 600; margin-top: 12px; transition: all 0.2s; min-height: 48px; }
+    button:hover { background: #0069d9; }
+    .btn-danger { background: #dc3545; }
+    .btn-danger:hover { background: #c82333; }
+    .btn-success { background: #28a745; }
+    .btn-success:hover { background: #218838; }
+    .btn-pdf { background: #e91e63; }
+    .btn-pdf:hover { background: #d81b60; }
+    .student-card { background: #f8f9fa; padding: 14px; margin: 10px 0; border-radius: 10px; border-left: 4px solid #007BFF; }
+    .student-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .student-name { font-weight: bold; font-size: 1.2rem; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .global-note { font-size: 1.8rem; font-weight: bold; text-align: center; margin: 12px 0; }
+    .note-A { color: #28a745; }
+    .note-B { color: #007BFF; }
+    .note-C { color: #fd7e14; }
+    .note-D { color: #dc3545; }
+    .competence-item { display: flex; justify-content: space-between; padding: 10px 8px; background: white; margin: 6px 0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .competence-icon { margin-right: 10px; font-size: 1.2rem; }
+    .competence-name { flex-grow: 1; font-size: 1.05rem; }
+    .competence-note { font-weight: bold; font-size: 1.2rem; }
+    .no-students { text-align: center; padding: 30px 10px; color: #6c757d; font-size: 1.1rem; }
+    .analysis-section { margin-top: 20px; display: none; }
+    .stat-item { margin: 10px 0; padding: 12px; background: #e8f4ff; border-radius: 8px; font-size: 1.05rem; }
+    .stat-label { font-weight: 600; color: #2c3e50; }
+    .stat-value { margin-left: 6px; font-weight: bold; }
+    .suggestion { background: #e7f5ff; padding: 16px; border-radius: 10px; margin-top: 16px; border-left: 3px solid #007BFF; }
+    .suggestion h3 { margin-bottom: 10px; color: #0056b3; font-size: 1.2rem; }
+    .suggestion p { line-height: 1.5; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+    th, td { border: 1px solid #dee2e6; padding: 8px; text-align: center; }
+    th { background-color: #f1f3f5; font-weight: 600; }
+    .charts-container { display: flex; flex-direction: column; gap: 16px; margin: 16px 0; }
+    .chart-box { background: white; padding: 12px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    canvas { max-width: 100%; height: auto !important; }
+    .action-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .action-buttons button { margin-top: 0; width: 100%; }
+    button, .student-header button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    @media (min-width: 768px) {
+      body { max-width: 1000px; padding: 20px; }
+      .container { flex-direction: row; }
+      .form-section { max-width: 380px; }
+      .action-buttons { flex-direction: row; }
+      .action-buttons button { flex: 1; min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Analyse des Résultats du Test de Français<br><small>avec Tarik</small></h1>
+    <p style="color:#6c757d; font-size:0.95rem; margin-top:8px;">Application mobile pour professeurs</p>
+  </header>
+
+  <div class="container">
+    <section class="form-section">
+      <h2>➕ Ajouter un élève</h2>
+      <form id="studentForm">
+        <label for="studentName">Nom de l'élève</label>
+        <input type="text" id="studentName" required placeholder="Ex: Marie Dubois" autocomplete="off" />
+        <label for="lecture">Lecture</label>
+        <select id="lecture" required>
+          <option value="">Sélectionner...</option>
+          <option value="A">A - Maîtrisé</option>
+          <option value="B">B - Bien</option>
+          <option value="C">C - À améliorer</option>
+          <option value="D">D - Non maîtrisé</option>
+        </select>
+        <label for="comprehensionOrale">Compréhension orale</label>
+        <select id="comprehensionOrale" required>
+          <option value="">Sélectionner...</option>
+          <option value="A">A - Maîtrisé</option>
+          <option value="B">B - Bien</option>
+          <option value="C">C - À améliorer</option>
+          <option value="D">D - Non maîtrisé</option>
+        </select>
+        <label for="productionOrale">Production orale</label>
+        <select id="productionOrale" required>
+          <option value="">Sélectionner...</option>
+          <option value="A">A - Maîtrisé</option>
+          <option value="B">B - Bien</option>
+          <option value="C">C - À améliorer</option>
+          <option value="D">D - Non maîtrisé</option>
+        </select>
+        <label for="comprehensionEcrit">Compréhension de l'écrit</label>
+        <select id="comprehensionEcrit" required>
+          <option value="">Sélectionner...</option>
+          <option value="A">A - Maîtrisé</option>
+          <option value="B">B - Bien</option>
+          <option value="C">C - À améliorer</option>
+          <option value="D">D - Non maîtrisé</option>
+        </select>
+        <label for="productionEcrit">Production de l'écrit</label>
+        <select id="productionEcrit" required>
+          <option value="">Sélectionner...</option>
+          <option value="A">A - Maîtrisé</option>
+          <option value="B">B - Bien</option>
+          <option value="C">C - À améliorer</option>
+          <option value="D">D - Non maîtrisé</option>
+        </select>
+        <button type="submit">Ajouter l'élève</button>
+      </form>
+    </section>
+
+    <section class="results-section">
+      <h2>📋 Résultats</h2>
+      <div id="studentsList"></div>
+      <div class="action-buttons">
+        <button id="analyzeBtn" class="btn-success">📊 Analyser les résultats</button>
+        <button id="resetBtn" class="btn-danger">🗑️ Réinitialiser les données</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="analysis-section" id="analysisSection">
+    <h2>🔍 Interprétation</h2>
+    <div id="analysisContent"></div>
+    <button id="exportPdfBtn" class="btn-pdf" style="margin-top: 16px; width: 100%;">📄 Exporter en PDF</button>
+  </section>
+
+  <script>
+    const jsPDF = window.jspdf.jsPDF;
+    let barChart = null, pieChart = null;
+
+    window.deleteStudent = function(index) {
+      const students = JSON.parse(localStorage.getItem('students') || '[]');
+      students.splice(index, 1);
+      localStorage.setItem('students', JSON.stringify(students));
+      renderStudents();
+    };
+
+    function calculateGlobalNote(competences) {
+      const values = { A: 4, B: 3, C: 2, D: 1 };
+      let sum = 0, count = 0;
+      for (const note of Object.values(competences)) {
+        if (note && values[note] !== undefined) {
+          sum += values[note];
+          count++;
+        }
+      }
+      if (count === 0) return 'D';
+      const avg = Math.round(sum / count);
+      return ['D', 'C', 'B', 'A'][Math.max(0, Math.min(3, avg - 1))];
+    }
+
+    function renderStudents() {
+      const studentsList = document.getElementById('studentsList');
+      const students = JSON.parse(localStorage.getItem('students') || '[]');
+      if (students.length === 0) {
+        studentsList.innerHTML = '<div class="no-students">Aucun élève ajouté.<br>Commencez par en ajouter un !</div>';
+        document.getElementById('analyzeBtn').style.display = 'none';
+        document.getElementById('resetBtn').style.display = 'none';
+        return;
+      }
+      document.getElementById('analyzeBtn').style.display = 'block';
+      document.getElementById('resetBtn').style.display = 'block';
+      studentsList.innerHTML = '';
+      const competenceLabels = { lecture: 'Lecture', comprehensionOrale: 'Compr. orale', productionOrale: 'Prod. orale', comprehensionEcrit: 'Compr. écrit', productionEcrit: 'Prod. écrit' };
+      const competenceIcons = { lecture: '📖', comprehensionOrale: '🔊', productionOrale: '🎤', comprehensionEcrit: '📝', productionEcrit: '✏️' };
+      students.forEach((student, index) => {
+        const globalNote = calculateGlobalNote(student.competences);
+        let competencesHTML = '';
+        for (const key in student.competences) {
+          const note = student.competences[key];
+          const label = competenceLabels[key] || key;
+          const icon = competenceIcons[key] || '❓';
+          competencesHTML += `<div class="competence-item"><span class="competence-icon">${icon}</span><span class="competence-name">${label}</span><span class="competence-note note-${note}">${note}</span></div>`;
+        }
+        const card = document.createElement('div');
+        card.className = 'student-card';
+        card.innerHTML = `<div class="student-header"><span class="student-name">${student.name}</span><button onclick="deleteStudent(${index})" style="min-width:40px; min-height:40px; font-size:1.2rem;">🗑️</button></div><div class="global-note note-${globalNote}" style="margin-bottom: 12px;">${globalNote}</div><h3 style="margin: 10px 0; font-size:1.1rem;">Compétences</h3>${competencesHTML}`;
+        studentsList.appendChild(card);
+      });
+    }
+
+    function generateRecapTable(students) {
+      const competenceLabels = ['Élève', 'Lect', 'CO', 'PO', 'CE', 'PE', 'Niv'];
+      let tableHTML = '<table><thead><tr>';
+      competenceLabels.forEach(label => tableHTML += `<th>${label}</th>`);
+      tableHTML += '</tr></thead><tbody>';
+      students.forEach(student => {
+        const global = calculateGlobalNote(student.competences);
+        tableHTML += `<tr><td>${student.name}</td><td>${student.competences.lecture}</td><td>${student.competences.comprehensionOrale}</td><td>${student.competences.productionOrale}</td><td>${student.competences.comprehensionEcrit}</td><td>${student.competences.productionEcrit}</td><td class="note-${global}">${global}</td></tr>`;
+      });
+      tableHTML += '</tbody></table>';
+      return tableHTML;
+    }
+
+    function analyzeResults() {
+      const students = JSON.parse(localStorage.getItem('students') || '[]');
+      if (students.length === 0) return;
+      if (barChart) barChart.destroy();
+      if (pieChart) pieChart.destroy();
+      const total = students.length;
+      const globalNotes = students.map(s => calculateGlobalNote(s.competences));
+      const repartition = { A: 0, B: 0, C: 0, D: 0 };
+      globalNotes.forEach(note => repartition[note]++);
+      const competences = ['lecture', 'comprehensionOrale', 'productionOrale', 'comprehensionEcrit', 'productionEcrit'];
+      const compStats = {};
+      const noteValues = { A: 4, B: 3, C: 2, D: 1 };
+      competences.forEach(comp => {
+        let sum = 0;
+        students.forEach(s => {
+          const note = s.competences[comp];
+          if (note && noteValues[note] !== undefined) sum += noteValues[note];
+        });
+        const avgValue = sum / total;
+        const avgNoteIndex = Math.round(avgValue) - 1;
+        const avgNote = ['D', 'C', 'B', 'A'][Math.max(0, Math.min(3, avgNoteIndex))];
+        compStats[comp] = avgNote;
+      });
+      const compLabels = { lecture: 'Lecture', comprehensionOrale: 'Compr. Orale', productionOrale: 'Prod. Orale', comprehensionEcrit: 'Compr. Écrit', productionEcrit: 'Prod. Écrit' };
+      const compEntries = Object.entries(compStats);
+      const strongest = compEntries.reduce((a, b) => noteValues[a[1]] > noteValues[b[1]] ? a : b);
+      const weakest = compEntries.reduce((a, b) => noteValues[a[1]] < noteValues[b[1]] ? a : b);
+      const percentages = { A: Math.round((repartition.A / total) * 100), B: Math.round((repartition.B / total) * 100), C: Math.round((repartition.C / total) * 100), D: Math.round((repartition.D / total) * 100) };
+      let suggestion = "<strong>Diagnostic pédagogique :</strong><br>";
+      suggestion += `➡️ <strong>Compétence la plus faible :</strong> ${compLabels[weakest[0]]} (${weakest[1]})<br>`;
+      if (percentages.D >= 10) suggestion += `❗ <strong>${percentages.D}% en D</strong> → remédiation collective.<br>`;
+      const prodOral = noteValues[compStats.productionOrale];
+      const compOral = noteValues[compStats.comprehensionOrale];
+      const prodEcrit = noteValues[compStats.productionEcrit];
+      const compEcrit = noteValues[compStats.comprehensionEcrit];
+      if (prodOral < compOral) suggestion += `🗣️ <strong>Production orale à renforcer</strong> → jeux de rôle, mini-présentations.<br>`;
+      if (prodEcrit < compEcrit) suggestion += `✍️ <strong>Production écrite à renforcer</strong> → rédactions guidées.<br>`;
+      if (percentages.B + percentages.A >= 70) suggestion += `🌟 <strong>Classe performante</strong> → défis enrichissants.<br>`;
+      else if (percentages.C + percentages.D >= 50) suggestion += `⚠️ <strong>Besoins importants</strong> → ateliers différenciés.<br>`;
+      suggestion += `<br><strong>Actions :</strong><br>• Ateliers sur ${compLabels[weakest[0]]}<br>• Tutorat élèves<br>• Activités ludiques`;
+      const recapTable = generateRecapTable(students);
+      document.getElementById('analysisContent').innerHTML = `
+        <div class="stat-item"><span class="stat-label">Élèves :</span><span class="stat-value">${total}</span></div>
+        <div class="stat-item"><span class="stat-label">Répartition :</span><br><span class="stat-value note-A">A: ${percentages.A}%</span> | <span class="stat-value note-B">B: ${percentages.B}%</span> | <span class="stat-value note-C">C: ${percentages.C}%</span> | <span class="stat-value note-D">D: ${percentages.D}%</span></div>
+        <div class="stat-item"><span class="stat-label">+ Forte :</span><span class="stat-value">${compLabels[strongest[0]]}</span></div>
+        <div class="stat-item"><span class="stat-label">+ Faible :</span><span class="stat-value">${compLabels[weakest[0]]}</span></div>
+        <div class="charts-container"><div class="chart-box"><canvas id="barChart" height="180"></canvas></div><div class="chart-box"><canvas id="pieChart" height="180"></canvas></div></div>
+        <h3 style="margin: 16px 0 10px; font-size:1.2rem;">Tableau récapitulatif</h3>${recapTable}
+        <div class="suggestion"><h3>Recommandation pédagogique</h3><p>${suggestion}</p></div>
+      `;
+      setTimeout(() => {
+        const barCtx = document.getElementById('barChart')?.getContext('2d');
+        if (barCtx) {
+          barChart = new Chart(barCtx, {
+            type: 'bar',
+             {
+              labels: Object.values(compLabels),
+              datasets: [{ label: 'Moyenne', data: [noteValues[compStats.lecture], noteValues[compStats.comprehensionOrale], noteValues[compStats.productionOrale], noteValues[compStats.comprehensionEcrit], noteValues[compStats.productionEcrit]], backgroundColor: '#007BFF', borderColor: '#0056b3', borderWidth: 1 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: 'Moyenne par compétence', font: { size: 14 } } }, scales: { y: { beginAtZero: true, max: 4, ticks: { stepSize: 1, callback: v => ['D','C','B','A'][v-1] || '' } } } }
+          });
+        }
+        const pieCtx = document.getElementById('pieChart')?.getContext('2d');
+        if (pieCtx) {
+          pieChart = new Chart(pieCtx, {
+            type: 'pie',
+             {
+              labels: ['A', 'B', 'C', 'D'],
+              datasets: [{ data: [repartition.A, repartition.B, repartition.C, repartition.D], backgroundColor: ['#28a745','#007BFF','#fd7e14','#dc3545'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } }, title: { display: true, text: 'Niveaux globaux', font: { size: 14 } }, tooltip: { callbacks: { label: ctx => { const total = ctx.dataset.data.reduce((a,b)=>a+b,0); const pct = Math.round((ctx.raw/total)*100); return `${ctx.label}: ${ctx.raw} (${pct}%)`; } } } } }
+          });
+        }
+      }, 100);
+      document.getElementById('analysisSection').style.display = 'block';
+      document.getElementById('analysisSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function exportToPDF() {
+      const students = JSON.parse(localStorage.getItem('students') || '[]');
+      if (students.length === 0) { alert("Aucun élève à exporter."); return; }
+      try {
+        const doc = new jsPDF();
+        doc.setFontSize(18);
+        doc.text("Rapport d'analyse - Test de Français", 14, 20);
+        doc.setFontSize(12);
+        doc.text("avec Tarik", 14, 28);
+        doc.text(`Généré le ${new Date().toLocaleDateString('fr-FR')}`, 14, 36);
+        const headers = [['Élève', 'Lect', 'CO', 'PO', 'CE', 'PE', 'Niv']];
+        const data = students.map(s => [s.name, s.competences.lecture, s.competences.comprehensionOrale, s.competences.productionOrale, s.competences.comprehensionEcrit, s.competences.productionEcrit, calculateGlobalNote(s.competences)]);
+        doc.autoTable({ startY: 45, head: headers, body: data, theme: 'grid', styles: { fontSize: 9, cellPadding: 2 }, headStyles: { fillColor: [0, 100, 200] } });
+        doc.save('rapport-test-francais-avec-tarik.pdf');
+      } catch (error) { console.error("Erreur PDF :", error); alert("Erreur lors de la génération du PDF."); }
+    }
+
+    function resetData() {
+      if (confirm("⚠️ Supprimer toutes les données ?")) {
+        localStorage.removeItem('students');
+        renderStudents();
+        document.getElementById('analysisSection').style.display = 'none';
+      }
+    }
+
+    document.getElementById('studentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('studentName').value.trim();
+      if (!name) { alert("Nom requis."); return; }
+      const competences = {
+        lecture: document.getElementById('lecture').value,
+        comprehensionOrale: document.getElementById('comprehensionOrale').value,
+        productionOrale: document.getElementById('productionOrale').value,
+        comprehensionEcrit: document.getElementById('comprehensionEcrit').value,
+        productionEcrit: document.getElementById('productionEcrit').value
+      };
+      for (const key in competences) {
+        if (!competences[key]) { alert("Toutes les compétences sont requises."); return; }
+      }
+      const students = JSON.parse(localStorage.getItem('students') || '[]');
+      students.push({ name, competences });
+      localStorage.setItem('students', JSON.stringify(students));
+      this.reset();
+      renderStudents();
+    });
+
+    document.getElementById('analyzeBtn').addEventListener('click', analyzeResults);
+    document.getElementById('resetBtn').addEventListener('click', resetData);
+    document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+
+    // Enregistrer le Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderStudents);
+  </script>
+</body>
+</html>
